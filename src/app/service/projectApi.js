@@ -1,7 +1,7 @@
 
 import axios from "axios";
-
-const baseURL = process.env.NEXT_PUBLIC_API_BASE_URL;
+import api from "../lib/axios";
+import apiBaseUrl from "../lib/apiBaseUrl";
 
 const getAuthHeaders = () => {
   if (typeof window === "undefined") {
@@ -21,23 +21,20 @@ export const getPopularProjects = async ({
   perPage = 10,
 } = {}) => {
   try {
-    if (!baseURL) {
+    if (!apiBaseUrl) {
       throw new Error("NEXT_PUBLIC_API_BASE_URL is missing");
     }
 
-    const response = await axios.get(
-      `${baseURL.replace(/\/+$/, "")}/api/projects/popular`,
-      {
-        params: {
-          "query[latitude]": latitude,
-          "query[longitude]": longitude,
-          "query[radius]": radius,
-          "pagination[page]": page,
-          "pagination[perPage]": perPage,
-        },
-        headers: getAuthHeaders(),
-      }
-    );
+    const response = await api.get("/api/projects/popular", {
+      params: {
+        "query[latitude]": latitude,
+        "query[longitude]": longitude,
+        "query[radius]": radius,
+        "pagination[page]": page,
+        "pagination[perPage]": perPage,
+      },
+      headers: getAuthHeaders(),
+    });
 
     console.log("API RESPONSE:", response.data);
 

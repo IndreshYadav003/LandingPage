@@ -1,10 +1,13 @@
-
-/* -------------------- Main Card -------------------- */
+/* ==================== Main Card ==================== */
 
 .property-card {
-  --pc-red: #d83232;
-  --pc-dark: #171717;
-  --pc-muted: #a5a5a5;
+  --pc-red: #b01e2f;
+  --pc-red-deep: #8e1625;
+  --pc-cream: #f3ebdd;
+  --pc-chip: #ece8e2;
+  --pc-ink: #1c1a19;
+  --pc-muted: #6d655e;
+  --pc-line: #ddd4c6;
 
   width: 100%;
   max-width: 440px;
@@ -13,20 +16,30 @@
   flex-direction: column;
   overflow: hidden;
 
-  color: #fff;
-  background: #191919;
-  border: 1px solid #353535;
-  border-radius: 18px;
+  color: var(--pc-ink);
+  background: #fff;
+  border: 1px solid var(--pc-line);
+  border-radius: 26px;
+  box-shadow: 0 18px 40px -26px rgba(70, 20, 25, 0.5);
 
-  font-family: Arial, Helvetica, sans-serif;
-
-  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.25);
+  font-family: var(--font-montserrat), "Montserrat", system-ui, sans-serif;
+  line-height: 1.45;
 }
 
 .property-card *,
 .property-card *::before,
 .property-card *::after {
   box-sizing: border-box;
+}
+
+.property-card button,
+.property-card a {
+  font: inherit;
+}
+
+.property-card :focus-visible {
+  outline: 2px solid var(--pc-red);
+  outline-offset: 2px;
 }
 
 .pc-content {
@@ -40,40 +53,41 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  animation: pcFade 0.25s ease;
+  animation: pcSlide 0.25s ease;
 }
 
-@keyframes pcFade {
-  from {
-    opacity: 0;
-    transform: translateX(8px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
+.pc-scroll {
+  display: block;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #cbbfae transparent;
 }
 
-/* -------------------- Image Slider -------------------- */
+@keyframes pcSlide {
+  from { opacity: 0; transform: translateX(10px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* ==================== Image Slider ==================== */
 
 .pc-image-wrapper {
-  position: relative;
   flex: none;
+  padding: 12px 12px 0;
 }
 
 .pc-slider {
   position: relative;
   width: 100%;
-  height: 260px;
+  height: 250px;
   overflow: hidden;
-  background: #292929;
+  background: var(--pc-chip);
+  border-radius: 20px;
   touch-action: pan-y;
 }
 
 .pc-detail-slider {
-  height: 190px;
-  flex: none;
+  height: 230px;
+  border-radius: 0;
 }
 
 .pc-slider-track {
@@ -95,42 +109,44 @@
   height: 100%;
   display: grid;
   place-items: center;
-  color: #aaa;
-  background: linear-gradient(135deg, #292929, #171717);
+  color: #a39c92;
+  background: #d9d4cb;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.pc-arrow,
+.pc-back {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+
+  color: var(--pc-ink);
+  background: #fff;
+  border: 0;
+  border-radius: 50%;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
 }
 
 .pc-arrow {
   position: absolute;
   top: 50%;
   z-index: 2;
-
-  width: 36px;
-  height: 36px;
-  display: grid;
-  place-items: center;
-
-  color: #222;
-  background: rgba(255, 255, 255, 0.92);
-  border: none;
-  border-radius: 50%;
-
   transform: translateY(-50%);
-  cursor: pointer;
-  transition: 0.2s ease;
 }
 
-.pc-arrow:hover {
+.pc-arrow:hover,
+.pc-back:hover {
   color: #fff;
   background: var(--pc-red);
 }
 
-.pc-prev {
-  left: 12px;
-}
-
-.pc-next {
-  right: 12px;
-}
+.pc-prev { left: 10px; }
+.pc-next { right: 10px; }
 
 .pc-slider-dots {
   position: absolute;
@@ -148,8 +164,9 @@
   padding: 0;
   border: 0;
   border-radius: 20px;
-  background: rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.65);
   cursor: pointer;
+  transition: width 0.2s ease;
 }
 
 .pc-dot.active {
@@ -161,212 +178,148 @@
   position: absolute;
   right: 12px;
   bottom: 10px;
-  padding: 4px 9px;
+  padding: 3px 10px;
+
   color: #fff;
-  background: rgba(0, 0, 0, 0.65);
+  background: rgba(20, 16, 15, 0.85);
   border-radius: 20px;
   font-size: 11px;
-}
-
-/* -------------------- Status Badges -------------------- */
-
-.pc-status-row {
-  position: absolute;
-  top: 13px;
-  left: 13px;
-  right: 13px;
-
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-
-  pointer-events: none;
-}
-
-.pc-status {
-  max-width: 48%;
-  overflow: hidden;
-  padding: 6px 11px;
-
-  color: #fff;
-  background: #247b4b;
-  border-radius: 30px;
-
-  font-size: 11px;
   font-weight: 700;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
-.pc-status-red {
-  background: #d83232;
+.pc-detail-hero {
+  position: relative;
 }
 
-/* -------------------- Overview -------------------- */
-
-.pc-overview-body {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  padding: 17px;
+.pc-back {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 3;
+  width: 40px;
+  height: 40px;
 }
+
+/* ==================== Shared text ==================== */
 
 .pc-name {
   margin: 0;
-  color: #fff;
-  font-size: 23px;
-  font-weight: 750;
-  line-height: 1.3;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
   overflow-wrap: anywhere;
+}
+
+.pc-price {
+  margin: 4px 0 0;
+  color: var(--pc-red);
+  font-size: 17px;
+  font-weight: 700;
 }
 
 .pc-location {
   display: flex;
   align-items: flex-start;
-  gap: 7px;
-  margin-top: 9px;
-
-  color: #aaa;
+  gap: 6px;
+  margin: 6px 0 0;
+  color: var(--pc-muted);
   font-size: 13px;
-  line-height: 1.5;
 }
 
 .pc-location svg {
   flex: none;
-  color: var(--pc-red);
+  margin-top: 2px;
 }
 
-/* -------------------- Overview Information Boxes -------------------- */
-
-.pc-overview-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 11px;
-  margin-top: 24px;
-}
-
-.pc-info-box {
-  min-width: 0;
-  min-height: 66px;
-  padding: 12px;
-
-  background: #242424;
-  border: 1px solid #383838;
-  border-radius: 11px;
-}
-
-.pc-info-box span {
-  display: block;
-  margin-bottom: 6px;
-  color: #aaa;
-  font-size: 11px;
-}
-
-.pc-info-box strong {
-  display: block;
-  color: #fff;
-  font-size: 14px;
-  font-weight: 700;
-  overflow-wrap: anywhere;
-}
-
-.pc-info-wide {
-  grid-column: 1 / -1;
-  background: linear-gradient(135deg, #351818, #242424);
-  border-color: #793030;
-}
-
-.pc-info-wide span {
-  color: #f08080;
-}
-
-/* -------------------- Price -------------------- */
-
-.pc-price {
+.pc-chips {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-top: auto;
-  padding-top: 14px;
-
-  border-top: 1px solid #383838;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
 }
 
-.pc-price span {
-  color: #aaa;
+.pc-chips li {
+  padding: 6px 14px;
+  color: #4d4640;
+  background: var(--pc-chip);
+  border-radius: 999px;
+  font-size: 13px;
+}
+
+.pc-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 26px 0 14px;
   font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
-.pc-price strong {
-  color: #ff5555;
-  font-size: 24px;
-  font-weight: 750;
-  overflow-wrap: anywhere;
-}
-
-/* -------------------- Details Page -------------------- */
-
-.pc-details-body {
+.pc-heading::after {
+  content: "";
   flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  padding: 17px;
-  scrollbar-width: thin;
-  scrollbar-color: #555 #202020;
-}
-
-.pc-section-title {
-  margin: 0 0 12px;
-  color: #fff;
-  font-size: 19px;
-  font-weight: 750;
+  height: 1px;
+  background: linear-gradient(to right, var(--pc-line), transparent);
 }
 
 .pc-description {
-  margin: 0 0 16px;
-  color: #b7b7b7;
-  font-size: 13px;
+  margin: 0;
+  color: #4d4640;
+  font-size: 14px;
   line-height: 1.65;
   overflow-wrap: anywhere;
 }
 
-.pc-details-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
+/* ==================== Buttons ==================== */
 
-.pc-fact {
-  min-width: 0;
-  padding: 11px;
+.pc-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  height: 52px;
+  margin-top: 20px;
 
-  background: #242424;
-  border: 1px solid #383838;
-  border-radius: 9px;
-}
-
-.pc-wide {
-  grid-column: 1 / -1;
-}
-
-.pc-fact-label {
-  display: block;
-  margin-bottom: 5px;
-  color: #999;
-  font-size: 11px;
-}
-
-.pc-fact-value {
-  display: block;
   color: #fff;
-  font-size: 13px;
-  font-weight: 650;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
+  background: var(--pc-red);
+  border: 0;
+  border-radius: 999px;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s ease;
 }
 
-/* -------------------- Brochure and Map Buttons -------------------- */
+.pc-cta:hover { background: var(--pc-red-deep); }
+.pc-cta svg { transition: transform 0.2s ease; }
+.pc-cta:hover svg { transform: translateX(3px); }
+
+.pc-outline-button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 40px;
+  padding: 9px 18px;
+
+  color: var(--pc-red);
+  border: 1.5px solid var(--pc-red);
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.pc-outline-button:hover {
+  color: #fff;
+  background: var(--pc-red);
+}
 
 .pc-extra-links {
   display: flex;
@@ -375,121 +328,168 @@
   margin-top: 18px;
 }
 
-.pc-outline-button {
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 38px;
-  padding: 9px 14px;
+/* ==================== Overview ==================== */
 
-  color: #fff;
-  background: transparent;
-  border: 1px solid var(--pc-red);
-  border-radius: 8px;
+.pc-overview-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 20px 20px;
+}
 
+.pc-overview-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.pc-info-box {
+  min-width: 0;
+  padding: 12px 14px;
+  background: var(--pc-cream);
+  border-radius: 14px;
+}
+
+.pc-info-box span {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--pc-muted);
   font-size: 12px;
+}
+
+.pc-info-box strong {
+  display: block;
+  font-size: 14px;
   font-weight: 700;
-  text-decoration: none;
-  transition: 0.2s ease;
+  overflow-wrap: anywhere;
 }
 
-.pc-outline-button:hover {
-  background: var(--pc-red);
+.pc-overview .pc-cta {
+  margin-top: auto;
 }
 
-/* -------------------- Builder Page -------------------- */
+/* ==================== Details ==================== */
 
-.pc-builder-page {
-  overflow-y: auto;
+.pc-details-body {
+  padding: 20px 20px 28px;
 }
+
+.pc-panel {
+  margin: 0;
+  padding: 4px 18px;
+  background: var(--pc-cream);
+  border-radius: 20px;
+}
+
+.pc-fact {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding: 13px 0;
+}
+
+.pc-fact + .pc-fact {
+  border-top: 1px solid var(--pc-line);
+}
+
+.pc-fact-label {
+  flex: none;
+  color: #4d4640;
+  font-size: 13px;
+}
+
+.pc-fact-value {
+  min-width: 0;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.pc-wide {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+
+.pc-wide .pc-fact-value {
+  text-align: left;
+}
+
+/* ==================== Builder ==================== */
 
 .pc-builder-banner {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 22px 17px;
-
-  background: linear-gradient(120deg, #381919, #202020);
-  border-bottom: 1px solid #4b2929;
+  gap: 16px;
+  margin: 12px 12px 0;
+  padding: 18px;
+  background: var(--pc-cream);
+  border-radius: 20px;
 }
 
 .pc-builder-avatar {
-  width: 58px;
-  height: 58px;
   flex: none;
+  width: 56px;
+  height: 56px;
   display: grid;
   place-items: center;
 
   color: #fff;
-  background: linear-gradient(135deg, #e04444, #8d1919);
+  background: var(--pc-red);
   border-radius: 50%;
-
-  font-size: 25px;
-  font-weight: 800;
-}
-
-.pc-builder-label {
-  color: #ff8585;
-  font-size: 10px;
-  font-weight: 750;
-  letter-spacing: 1px;
+  font-size: 24px;
+  font-weight: 700;
 }
 
 .pc-builder-banner h2 {
-  margin: 5px 0;
-  color: #fff;
+  margin: 0;
   font-size: 19px;
+  font-weight: 600;
   overflow-wrap: anywhere;
 }
 
 .pc-builder-banner p {
-  margin: 0;
-  color: #aaa;
-  font-size: 12px;
+  margin: 2px 0 0;
+  color: var(--pc-muted);
+  font-size: 13px;
 }
 
 .pc-builder-body {
-  padding: 17px;
-}
-
-.pc-builder-body h3 {
-  margin: 0 0 13px;
-  font-size: 17px;
+  padding: 4px 20px 28px;
 }
 
 .pc-builder-stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 9px;
-  margin: 18px 0;
+  gap: 10px;
+  margin: 22px 0 0;
 }
 
 .pc-stat-box {
-  min-width: 0;
-  padding: 13px 7px;
+  display: flex;
+  flex-direction: column-reverse;
+  padding: 14px 8px;
   text-align: center;
-
-  background: #252525;
-  border: 1px solid #3b3b3b;
-  border-radius: 10px;
+  border: 1px solid var(--pc-line);
+  border-radius: 16px;
 }
 
-.pc-stat-box strong {
-  display: block;
-  color: #ff6262;
-  font-size: 19px;
-  overflow-wrap: anywhere;
+.pc-stat-box dd {
+  margin: 0;
+  color: var(--pc-red);
+  font-size: 22px;
+  font-weight: 700;
 }
 
-.pc-stat-box span {
-  display: block;
-  margin-top: 5px;
-  color: #aaa;
-  font-size: 10px;
-}
-
-.pc-builder-grid {
-  margin-top: 15px;
+.pc-stat-box dt {
+  margin-top: 2px;
+  color: var(--pc-muted);
+  font-size: 12px;
 }
 
 .pc-contact-actions {
@@ -501,144 +501,112 @@
 
 .pc-contact-button {
   flex: 1;
-  min-width: 110px;
-  padding: 12px 10px;
+  min-width: 120px;
+  padding: 14px 10px;
 
   color: #fff;
-  background: #d83232;
-  border: 1px solid #d83232;
-  border-radius: 9px;
-
+  background: var(--pc-red);
+  border: 1.5px solid var(--pc-red);
+  border-radius: 999px;
   text-align: center;
   text-decoration: none;
-  font-size: 13px;
-  font-weight: 750;
-
-  transition: 0.2s ease;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background 0.2s ease, color 0.2s ease;
 }
 
 .pc-contact-button:hover {
-  background: #a91f1f;
-  border-color: #a91f1f;
+  background: var(--pc-red-deep);
+  border-color: var(--pc-red-deep);
 }
 
 .pc-email-button {
-  color: #fff;
+  color: var(--pc-red);
   background: transparent;
-  border-color: #555;
 }
 
 .pc-email-button:hover {
-  background: #333;
-  border-color: #777;
+  color: #fff;
 }
 
 .pc-builder-empty {
-  padding: 30px 20px;
+  padding: 40px 24px;
   text-align: center;
 }
 
 .pc-builder-empty h2 {
-  font-size: 20px;
+  margin: 0 0 6px;
+  font-size: 19px;
 }
 
 .pc-builder-empty p {
-  color: #aaa;
-  font-size: 13px;
+  margin: 0;
+  color: var(--pc-muted);
+  font-size: 14px;
 }
 
-/* -------------------- Bottom Tabs -------------------- */
+/* ==================== Bottom Tabs ==================== */
 
 .pc-tabs {
   flex: none;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-
-  background: #202020;
-  border-top: 1px solid #3b3b3b;
+  background: #fff;
+  border-top: 1px solid var(--pc-line);
 }
 
 .pc-tab {
-  min-height: 52px;
-  padding: 12px 5px;
+  min-height: 54px;
+  padding: 12px 6px;
 
-  color: #aaa;
+  color: var(--pc-muted);
   background: transparent;
   border: 0;
-  border-bottom: 3px solid transparent;
+  border-top: 3px solid transparent;
+  margin-top: -1px;
 
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 600;
   cursor: pointer;
-  transition: 0.2s ease;
+  transition: color 0.2s ease, background 0.2s ease;
 }
 
 .pc-tab:hover {
-  color: #fff;
-  background: #292929;
+  color: var(--pc-ink);
+  background: #faf7f2;
 }
 
 .pc-tab.active {
-  color: #ff6262;
-  border-bottom-color: #e13a3a;
+  color: var(--pc-red);
+  border-top-color: var(--pc-red);
 }
 
-/* -------------------- Responsive Design -------------------- */
+/* ==================== Responsive ==================== */
 
 @media (max-width: 480px) {
   .property-card {
     max-width: 100%;
-    height: 650px;
-    border-radius: 13px;
+    height: min(680px, calc(100dvh - 24px));
+    border-radius: 20px;
   }
 
-  .pc-slider {
-    height: 225px;
-  }
-
-  .pc-detail-slider {
-    height: 165px;
-  }
-
-  .pc-overview-body {
-    padding: 14px;
-  }
-
-  .pc-name {
-    font-size: 20px;
-  }
-
-  .pc-overview-grid {
-    gap: 9px;
-    margin-top: 18px;
-  }
-
-  .pc-info-box {
-    padding: 10px;
-  }
-
-  .pc-price strong {
-    font-size: 21px;
-  }
-
+  .pc-slider { height: 225px; }
+  .pc-detail-slider { height: 200px; }
+  .pc-overview-body { padding: 16px; }
   .pc-details-body,
-  .pc-builder-body {
-    padding: 14px;
-  }
-
-  .pc-tab {
-    font-size: 12px;
-  }
+  .pc-builder-body { padding-left: 16px; padding-right: 16px; }
+  .pc-name { font-size: 20px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pc-page {
-    animation: none;
-  }
+  .pc-page { animation: none; }
 
   .pc-slider-track,
   .pc-tab,
-  .pc-contact-button {
-    transition: none;
-  }
+  .pc-cta,
+  .pc-cta svg,
+  .pc-dot,
+  .pc-arrow,
+  .pc-back,
+  .pc-contact-button { transition: none; }
 }

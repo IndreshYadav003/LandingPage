@@ -1,8 +1,8 @@
 "use client";
 import { useState, type FormEvent } from "react";
 import axios from "axios";
+import apiBaseUrl from "../lib/apiBaseUrl";
 import "./LoginModal.css";
-const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/+$/, "");
 type LoginModalProps = {
   isOpen: boolean;
   onClose: () => void;
@@ -61,7 +61,7 @@ export default function LoginModal({
       return;
     }
 
-    if (!baseUrl) {
+    if (!apiBaseUrl) {
       setError("Login is not configured. Set NEXT_PUBLIC_API_BASE_URL and restart the app.");
       return;
     }
@@ -70,7 +70,7 @@ export default function LoginModal({
       setLoading(true);
 
       await axios.post(
-        `${baseUrl}/auth/user/login`,
+        `${apiBaseUrl}/auth/user/login`,
         { mobile },
         {
           headers: {
@@ -100,7 +100,7 @@ export default function LoginModal({
       return;
     }
 
-    if (!baseUrl) {
+    if (!apiBaseUrl) {
       setError("Login is not configured. Set NEXT_PUBLIC_API_BASE_URL and restart the app.");
       return;
     }
@@ -109,7 +109,7 @@ export default function LoginModal({
       setLoading(true);
 
       const response = await axios.post<VerifyOtpResponse>(
-        `${baseUrl}/auth/user/verify-otp`,
+        `${apiBaseUrl}/auth/user/verify-otp`,
         {
           mobile,
           otp,

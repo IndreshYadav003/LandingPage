@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useRef } from "react";
@@ -26,8 +25,12 @@ export function formatPrice(value) {
   return `₹${number.toLocaleString("en-IN")}`;
 }
 
+function isEmpty(value) {
+  return value === null || value === undefined || value === "";
+}
+
 function formatNumber(value) {
-  if (value === null || value === undefined || value === "") return "—";
+  if (isEmpty(value)) return null;
 
   const number = Number(value);
 
@@ -37,55 +40,72 @@ function formatNumber(value) {
 }
 
 function displayValue(value) {
-  if (value === null || value === undefined || value === "") {
-    return "Not available";
-  }
+  if (isEmpty(value)) return "Not available";
 
   if (Array.isArray(value)) {
     return value.length ? value.join(", ") : "Not available";
   }
 
   if (typeof value === "object") {
-    return (
-      value.name ||
-      value.label ||
-      value.type ||
-      JSON.stringify(value)
-    );
+    return value.name || value.label || value.type || JSON.stringify(value);
   }
 
   return String(value);
 }
 
 function getLandArea(value) {
-  if (!value) return "Not available";
-
-  return `${formatNumber(value)} sq.ft`;
+  if (!value) return null;
+  return `${formatNumber(value)} sq ft`;
 }
 
-function getProjectImages(assets = []) {
-  if (!Array.isArray(assets)) return [];
+function getPriceRange(property) {
+  const { minPrice, maxPrice, price } = property;
 
-  return assets
-    .filter(
-      (asset) =>
-        asset &&
-        asset.url &&
-        (asset.type === "project" ||
-          asset.type === "image" ||
-          asset.type === "project_image")
-    )
-    .map((asset) => asset.url);
+  if (!isEmpty(minPrice)) {
+    return isEmpty(maxPrice)
+      ? formatPrice(minPrice)
+      : `${formatPrice(minPrice)} – ${formatPrice(maxPrice)}`;
+  }
+
+  if (!isEmpty(maxPrice)) return formatPrice(maxPrice);
+  if (!isEmpty(price)) return displayValue(price);
+
+  return "Price on request";
+}
+
+function getProjectImages(assets = [], fallbackImages = []) {
+  const assetImages = Array.isArray(assets)
+    ? assets
+        .filter(
+          (asset) =>
+            asset &&
+            asset.url &&
+            (asset.type === "project" ||
+              asset.type === "image" ||
+              asset.type === "project_image")
+        )
+        .map((asset) => asset.url)
+    : [];
+
+  if (assetImages.length) return assetImages;
+
+  return Array.isArray(fallbackImages)
+    ? fallbackImages.filter((image) => typeof image === "string" && image.trim())
+    : [];
 }
 
 function getLocation(property) {
-  return [
-    property.subLocality,
-    property.locality,
-    property.city,
-  ]
+  const location = [property.subLocality, property.locality, property.city]
     .filter(Boolean)
     .join(", ");
+
+  return location || property.place || "";
+}
+
+function getChips(property) {
+  return [property.projectType, property.status, property.projectStatus]
+    .filter((v) => !isEmpty(v))
+    .map(displayValue);
 }
 
 function getBuilderValue(builder, primary, fallback) {
@@ -107,15 +127,7 @@ function getMapUrl(location) {
 
 function PinIcon() {
   return (
-    <svg
-      width="17"
-      height="17"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      aria-hidden="true"
-    >
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
       <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
       <circle cx="12" cy="10" r="2.5" />
     </svg>
@@ -124,33 +136,15 @@ function PinIcon() {
 
 function Chevron({ direction }) {
   return (
-    <svg
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.5"
-      aria-hidden="true"
-    >
-      <path
-        d={
-          direction === "left"
-            ? "M15 18l-6-6 6-6"
-            : "M9 18l6-6-6-6"
-        }
-      />
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+      <path d={direction === "left" ? "M15 18l-6-6 6-6" : "M9 18l6-6-6-6"} />
     </svg>
   );
 }
 
 /* -------------------- Reusable Image Slider -------------------- */
 
-export function ImageSlider({
-  images = [],
-  alt = "Property",
-  className = "",
-}) {
+export function ImageSlider({ images = [], alt = "Property", className = "" }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const touchStart = useRef(null);
 
@@ -159,18 +153,12 @@ export function ImageSlider({
 
   function previousImage() {
     if (totalImages < 2) return;
-
-    setActiveIndex((current) =>
-      current === 0 ? totalImages - 1 : current - 1
-    );
+    setActiveIndex((current) => (current === 0 ? totalImages - 1 : current - 1));
   }
 
   function nextImage() {
     if (totalImages < 2) return;
-
-    setActiveIndex((current) =>
-      current === totalImages - 1 ? 0 : current + 1
-    );
+    setActiveIndex((current) => (current === totalImages - 1 ? 0 : current + 1));
   }
 
   function handleTouchStart(event) {
@@ -180,9 +168,7 @@ export function ImageSlider({
   function handleTouchEnd(event) {
     if (touchStart.current === null) return;
 
-    const difference =
-      event.changedTouches[0].clientX - touchStart.current;
-
+    const difference = event.changedTouches[0].clientX - touchStart.current;
     touchStart.current = null;
 
     if (Math.abs(difference) > 45) {
@@ -190,18 +176,26 @@ export function ImageSlider({
     }
   }
 
+  function handleKeyDown(event) {
+    if (event.key === "ArrowLeft") previousImage();
+    if (event.key === "ArrowRight") nextImage();
+  }
+
   return (
     <div
       className={`pc-slider ${className}`}
+      role="group"
+      aria-roledescription="carousel"
+      aria-label={`${alt} photos`}
+      tabIndex={totalImages > 1 ? 0 : undefined}
+      onKeyDown={handleKeyDown}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
       {totalImages > 0 ? (
         <div
           className="pc-slider-track"
-          style={{
-            transform: `translateX(-${activeIndex * 100}%)`,
-          }}
+          style={{ transform: `translateX(-${activeIndex * 100}%)` }}
         >
           {safeImages.map((image, index) => (
             <img
@@ -215,27 +209,17 @@ export function ImageSlider({
         </div>
       ) : (
         <div className="pc-no-image">
-          <span>No property images available</span>
+          <span>No photos yet</span>
         </div>
       )}
 
       {totalImages > 1 && (
         <>
-          <button
-            type="button"
-            className="pc-arrow pc-prev"
-            onClick={previousImage}
-            aria-label="Previous image"
-          >
+          <button type="button" className="pc-arrow pc-prev" onClick={previousImage} aria-label="Previous image">
             <Chevron direction="left" />
           </button>
 
-          <button
-            type="button"
-            className="pc-arrow pc-next"
-            onClick={nextImage}
-            aria-label="Next image"
-          >
+          <button type="button" className="pc-arrow pc-next" onClick={nextImage} aria-label="Next image">
             <Chevron direction="right" />
           </button>
 
@@ -244,16 +228,15 @@ export function ImageSlider({
               <button
                 key={index}
                 type="button"
-                className={`pc-dot ${
-                  activeIndex === index ? "active" : ""
-                }`}
+                className={`pc-dot ${activeIndex === index ? "active" : ""}`}
                 onClick={() => setActiveIndex(index)}
                 aria-label={`Show image ${index + 1}`}
+                aria-current={activeIndex === index ? "true" : undefined}
               />
             ))}
           </div>
 
-          <span className="pc-image-count">
+          <span className="pc-image-count" aria-hidden="true">
             {activeIndex + 1}/{totalImages}
           </span>
         </>
@@ -262,76 +245,62 @@ export function ImageSlider({
   );
 }
 
-/* -------------------- Reusable Fact Component -------------------- */
+/* -------------------- Reusable pieces -------------------- */
 
+/** Row inside a cream panel. Renders nothing when there is no value. */
 function Fact({ label, value, wide = false }) {
-  if (
-    value === null ||
-    value === undefined ||
-    value === ""
-  ) {
-    return null;
-  }
+  if (isEmpty(value)) return null;
 
   return (
     <div className={`pc-fact ${wide ? "pc-wide" : ""}`}>
-      <span className="pc-fact-label">{label}</span>
-      <span className="pc-fact-value">
-        {displayValue(value)}
-      </span>
+      <dt className="pc-fact-label">{label}</dt>
+      <dd className="pc-fact-value">{displayValue(value)}</dd>
     </div>
+  );
+}
+
+function Heading({ children }) {
+  return <h3 className="pc-heading">{children}</h3>;
+}
+
+function Chips({ items }) {
+  if (!items.length) return null;
+
+  return (
+    <ul className="pc-chips">
+      {items.map((item) => (
+        <li key={item}>{item}</li>
+      ))}
+    </ul>
   );
 }
 
 /* -------------------- Page 1: Overview -------------------- */
 
-export function PropertyOverview({ property }) {
-  const {
-    name,
-    status,
-    projectStatus,
-    minPrice,
-    maxPrice,
-    segment,
-    landAreaSqft,
-    projectType,
-    assets,
-  } = property;
+export function PropertyOverview({ property, onViewDetails }) {
+  const { name, segment, landAreaSqft, assets } = property;
 
-  const images = getProjectImages(assets);
+  const images = getProjectImages(assets, property.images);
   const location = getLocation(property);
 
   return (
-    <section className="pc-page">
+    <section className="pc-page pc-overview">
       <div className="pc-image-wrapper">
         <ImageSlider images={images} alt={name} />
-
-        <div className="pc-status-row">
-          {status && (
-            <span className="pc-status">
-              {displayValue(status)}
-            </span>
-          )}
-
-          {projectStatus && (
-            <span className="pc-status pc-status-red">
-              {displayValue(projectStatus)}
-            </span>
-          )}
-        </div>
       </div>
 
       <div className="pc-overview-body">
-        <h2 className="pc-name">
-          {name || "Property name not available"}
-        </h2>
+        <h2 className="pc-name">{name || "Property name not available"}</h2>
+        <p className="pc-price">{getPriceRange(property)}</p>
 
         {location && (
-          <div className="pc-location">
+          <p className="pc-location">
             <PinIcon />
             <span>{location}</span>
-          </div>
+          </p>
         )}
+
+        <Chips items={getChips(property)} />
 
         <div className="pc-overview-grid">
           <div className="pc-info-box">
@@ -340,27 +309,17 @@ export function PropertyOverview({ property }) {
           </div>
 
           <div className="pc-info-box">
-            <span>Land Area</span>
-            <strong>{getLandArea(landAreaSqft)}</strong>
-          </div>
-
-          <div className="pc-info-box pc-info-wide">
-            <span>Project Type</span>
-            <strong>{displayValue(projectType)}</strong>
+            <span>Land area</span>
+            <strong>{getLandArea(landAreaSqft) || "Not available"}</strong>
           </div>
         </div>
 
-        <div className="pc-price">
-          <span>Price Range</span>
-
-          <strong>
-            {formatPrice(minPrice)}
-            {maxPrice !== null &&
-              maxPrice !== undefined &&
-              maxPrice !== "" &&
-              ` - ${formatPrice(maxPrice)}`}
-          </strong>
-        </div>
+        {onViewDetails && (
+          <button type="button" className="pc-cta" onClick={onViewDetails}>
+            View details
+            <Chevron direction="right" />
+          </button>
+        )}
       </div>
     </section>
   );
@@ -368,7 +327,7 @@ export function PropertyOverview({ property }) {
 
 /* -------------------- Page 2: Project Details -------------------- */
 
-export function PropertyDetails({ property }) {
+export function PropertyDetails({ property, onBack, onViewBuilder }) {
   const {
     name,
     description,
@@ -385,102 +344,85 @@ export function PropertyDetails({ property }) {
     assets = [],
   } = property;
 
-  const images = getProjectImages(assets);
+  const images = getProjectImages(assets, property.images);
 
   const brochure = Array.isArray(assets)
-    ? assets.find(
-        (asset) =>
-          asset?.type === "documents" ||
-          asset?.type === "brochure"
-      )
+    ? assets.find((asset) => asset?.type === "documents" || asset?.type === "brochure")
     : null;
 
   const mapUrl = getMapUrl(location);
+  const place = getLocation(property);
 
   return (
-    <section className="pc-page">
-      <ImageSlider
-        images={images}
-        alt={name}
-        className="pc-detail-slider"
-      />
+    <section className="pc-page pc-scroll">
+      <div className="pc-detail-hero">
+        <ImageSlider images={images} alt={name} className="pc-detail-slider" />
+
+        {onBack && (
+          <button type="button" className="pc-back" onClick={onBack} aria-label="Back to overview">
+            <Chevron direction="left" />
+          </button>
+        )}
+      </div>
 
       <div className="pc-details-body">
-        <h2 className="pc-section-title">
-          Project Information
-        </h2>
+        <h2 className="pc-name">{name || "Property name not available"}</h2>
+        <p className="pc-price">{getPriceRange(property)}</p>
 
-        {description && (
-          <p className="pc-description">{description}</p>
+        {place && (
+          <p className="pc-location">
+            <PinIcon />
+            <span>{place}</span>
+          </p>
         )}
 
-        <div className="pc-details-grid">
-          <Fact label="Project Type" value={projectType} />
+        <Chips items={getChips(property)} />
+
+        {description && (
+          <>
+            <Heading>About the project</Heading>
+            <p className="pc-description">{description}</p>
+          </>
+        )}
+
+        <Heading>Project information</Heading>
+        <dl className="pc-panel">
+          <Fact label="Project type" value={projectType} />
           <Fact label="Segment" value={segment} />
-
-          <Fact
-            label="Total Floors"
-            value={formatNumber(totalFloors)}
-          />
-
-          <Fact
-            label="Total Units"
-            value={formatNumber(numberOfUnits)}
-          />
-
-          <Fact
-            label="Land Area"
-            value={getLandArea(landAreaSqft)}
-          />
-
-          <Fact
-            label="Construction Type"
-            value={constructionType}
-          />
-
-          <Fact
-            label="Developer Category"
-            value={developerCategory}
-            wide
-          />
-
+          <Fact label="Total floors" value={formatNumber(totalFloors)} />
+          <Fact label="Total units" value={formatNumber(numberOfUnits)} />
+          <Fact label="Land area" value={getLandArea(landAreaSqft)} />
+          <Fact label="Construction type" value={constructionType} />
+          <Fact label="Developer category" value={developerCategory} wide />
           <Fact label="Address" value={address} wide />
-
           <Fact
-            label="Ready to Buy"
-            value={
-              rtbEnabled === undefined
-                ? null
-                : rtbEnabled
-                ? "Enabled"
-                : "Not enabled"
-            }
+            label="Ready to buy"
+            value={rtbEnabled === undefined ? null : rtbEnabled ? "Enabled" : "Not enabled"}
           />
-        </div>
+        </dl>
 
-        <div className="pc-extra-links">
-          {brochure?.url && (
-            <a
-              href={brochure.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="pc-outline-button"
-            >
-              View Brochure
-            </a>
-          )}
+        {(brochure?.url || mapUrl) && (
+          <div className="pc-extra-links">
+            {brochure?.url && (
+              <a href={brochure.url} target="_blank" rel="noopener noreferrer" className="pc-outline-button">
+                View brochure
+              </a>
+            )}
 
-          {mapUrl && (
-            <a
-              href={mapUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="pc-outline-button"
-            >
-              View Location
-            </a>
-          )}
-        </div>
+            {mapUrl && (
+              <a href={mapUrl} target="_blank" rel="noopener noreferrer" className="pc-outline-button">
+                View location
+              </a>
+            )}
+          </div>
+        )}
+
+        {onViewBuilder && (
+          <button type="button" className="pc-cta" onClick={onViewBuilder}>
+            About the builder
+            <Chevron direction="right" />
+          </button>
+        )}
       </div>
     </section>
   );
@@ -496,109 +438,82 @@ export function BuilderDetails({ property }) {
       <section className="pc-page pc-builder-page">
         <div className="pc-builder-empty">
           <h2>Builder information</h2>
-          <p>Builder details are not available.</p>
+          <p>Builder details are not available yet.</p>
         </div>
       </section>
     );
   }
 
-  const completed = getBuilderValue(
-    builder,
-    "completedProjects",
-    "completed"
-  );
+  const completed = getBuilderValue(builder, "completedProjects", "completed");
+  const ongoing = getBuilderValue(builder, "ongoingProjects", "ongoing");
 
-  const ongoing = getBuilderValue(
-    builder,
-    "ongoingProjects",
-    "ongoing"
-  );
-
-  const phone = builder.phone;
-  const email = builder.email;
+  const { phone, email } = builder;
 
   const cities = Array.isArray(builder.citiesAvailable)
     ? builder.citiesAvailable.join(", ")
     : builder.citiesAvailable;
 
   return (
-    <section className="pc-page pc-builder-page">
+    <section className="pc-page pc-scroll pc-builder-page">
       <div className="pc-builder-banner">
-        <div className="pc-builder-avatar">
+        <div className="pc-builder-avatar" aria-hidden="true">
           {(builder.name || "B").charAt(0).toUpperCase()}
         </div>
 
         <div>
-          <span className="pc-builder-label">
-            PROPERTY DEVELOPER
-          </span>
-
-          <h2>{builder.name || "Builder Name"}</h2>
-
-          <p>
-            {builder.status || "Builder information"}
-          </p>
+          <h2>{builder.name || "Builder name"}</h2>
+          <p>{builder.status || "Project by"}</p>
         </div>
       </div>
 
       <div className="pc-builder-body">
-        <h3>Builder Overview</h3>
-
         {builder.description && (
-          <p className="pc-description">
-            {builder.description}
-          </p>
+          <>
+            <Heading>Overview</Heading>
+            <p className="pc-description">{builder.description}</p>
+          </>
         )}
 
-        <div className="pc-builder-stats">
+        <dl className="pc-builder-stats">
           <div className="pc-stat-box">
-            <strong>{formatNumber(completed)}</strong>
-            <span>Completed</span>
+            <dd>{formatNumber(completed) ?? "—"}</dd>
+            <dt>Completed</dt>
           </div>
 
           <div className="pc-stat-box">
-            <strong>{formatNumber(ongoing)}</strong>
-            <span>Ongoing</span>
+            <dd>{formatNumber(ongoing) ?? "—"}</dd>
+            <dt>Ongoing</dt>
           </div>
 
           <div className="pc-stat-box">
-            <strong>
-              {formatNumber(builder.totalProjects)}
-            </strong>
-            <span>Total Projects</span>
+            <dd>{formatNumber(builder.totalProjects) ?? "—"}</dd>
+            <dt>Total</dt>
           </div>
-        </div>
+        </dl>
 
-        <div className="pc-details-grid pc-builder-grid">
+        <Heading>Contact</Heading>
+        <dl className="pc-panel">
           <Fact label="Email" value={email} wide />
           <Fact label="Phone" value={phone} />
-          <Fact label="Cities Available" value={cities} wide />
-          <Fact
-            label="Corporate Address"
-            value={builder.corporateAddress}
-            wide
-          />
-        </div>
+          <Fact label="Cities" value={cities} wide />
+          <Fact label="Corporate address" value={builder.corporateAddress} wide />
+        </dl>
 
-        <div className="pc-contact-actions">
-          {phone && (
-            <a
-              href={`tel:${phone}`}
-              className="pc-contact-button"
-            >
-              Call Builder
-            </a>
-          )}
+        {(phone || email) && (
+          <div className="pc-contact-actions">
+            {phone && (
+              <a href={`tel:${phone}`} className="pc-contact-button">
+                Call builder
+              </a>
+            )}
 
-          {email && (
-            <a
-              href={`mailto:${email}`}
-              className="pc-contact-button pc-email-button"
-            >
-              Email Builder
-            </a>
-          )}
-        </div>
+            {email && (
+              <a href={`mailto:${email}`} className="pc-contact-button pc-email-button">
+                Email builder
+              </a>
+            )}
+          </div>
+        )}
       </div>
     </section>
   );
@@ -625,16 +540,21 @@ export default function PropertyCard({
     <article className={`property-card ${className}`}>
       <div className="pc-content">
         {activePage === "overview" && (
-          <PropertyOverview property={property} />
+          <PropertyOverview
+            property={property}
+            onViewDetails={() => setActivePage("details")}
+          />
         )}
 
         {activePage === "details" && (
-          <PropertyDetails property={property} />
+          <PropertyDetails
+            property={property}
+            onBack={() => setActivePage("overview")}
+            onViewBuilder={() => setActivePage("builder")}
+          />
         )}
 
-        {activePage === "builder" && (
-          <BuilderDetails property={property} />
-        )}
+        {activePage === "builder" && <BuilderDetails property={property} />}
       </div>
 
       <nav className="pc-tabs" aria-label="Property information">
@@ -642,13 +562,9 @@ export default function PropertyCard({
           <button
             key={tab.id}
             type="button"
-            className={`pc-tab ${
-              activePage === tab.id ? "active" : ""
-            }`}
+            className={`pc-tab ${activePage === tab.id ? "active" : ""}`}
             onClick={() => setActivePage(tab.id)}
-            aria-current={
-              activePage === tab.id ? "page" : undefined
-            }
+            aria-current={activePage === tab.id ? "page" : undefined}
           >
             {tab.label}
           </button>

@@ -15,7 +15,7 @@ const slides = [
     number: "01",
     label: "LOOK",
     heading: "Explore with",
-    highlight: "private ID.",
+    highlight: "a private ID.",
     description:
       "Explore projects and connect with developers securely using your private ID, not your phone number.",
     tag: "PRIVATE PROPERTY DISCOVERY",

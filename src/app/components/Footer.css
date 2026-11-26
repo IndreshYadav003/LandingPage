@@ -1,12 +1,19 @@
 
 .footer {
   width: 100%;
-  background: #101827;
-  color: #ffffff;
+  background: rgba(182, 179, 179, 0.78);
+  color: black;
   padding: 75px 8% 0;
   box-sizing: border-box;
 }
+.logo-mark {
+  display: inline-flex;
+  transition: transform 0.25s ease;
+}
 
+.logo:hover .logo-mark {
+  transform: rotate(-6deg);
+}
 /* Main Footer */
 
 .footer-container {
@@ -20,22 +27,36 @@
 
 /* Brand */
 
-.footer-logo {
-  display: inline-block;
-  color: #ffffff;
-  font-size: 32px;
-  font-weight: 800;
+.logo {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+border-color:transparent;
+  color: var(--nav-red);
   text-decoration: none;
-  letter-spacing: -1px;
 }
 
-.footer-logo span {
-  color: #ef4444;
+/* full logo (mark + "Propstoxx Advisors"): height is set, width follows the image */
+.logo-mark {
+  display: inline-flex;
+  align-items: center;
+  height: 54px;
+  transform-origin: left center;
+  transition: transform 0.25s ease;
+}
+
+.logo-mark img {
+  display: block;
+  width: auto;
+  height: 100%;
+  max-width: none;
+  border-color: transparent;
+  object-fit: contain;
 }
 
 .footer-brand p {
   max-width: 330px;
-  color: #aab3c2;
+  color: black;
   font-size: 15px;
   line-height: 1.9;
   margin: 20px 0 25px;
@@ -71,14 +92,14 @@
 }
 
 .footer-column h3 {
-  color: #ffffff;
+  color: black;
   font-size: 17px;
   margin: 8px 0 12px;
   font-weight: 700;
 }
 
 .footer-column a {
-  color: #aab3c2;
+  color: black;
   font-size: 14px;
   text-decoration: none;
   transition: 0.3s ease;

@@ -1,17 +1,18 @@
-
 "use client";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useSyncExternalStore } from "react";
 import Link from "next/link";
+import { getPublicAssetPath } from "../lib/publicAssetPath";
 import "./Footer.css";
 
 export default function Footer() {
   const year = useSyncExternalStore(
-    () => () => {},
+    () => () => { },
     () => new Date().getFullYear(),
     () => 0,
   );
-const router = useRouter();
+  const router = useRouter();
 
   const handleOrder = () => {
     router.push('/NewLaunches');
@@ -23,13 +24,20 @@ const router = useRouter();
 
         {/* Brand Section */}
         <div className="footer-brand">
-          <Link href="/" className="footer-logo">
-            Prop<span>Stoxx</span>.
+          <Link href="/" className="logo-mark">
+            <Image
+              src={getPublicAssetPath("/images/Propstoxx.png")}
+              alt="Propstoxx Advisors"
+              width={1600}
+              height={400}
+              priority
+            />
+            
           </Link>
 
           <p>
             Discover properties with clarity and confidence.
-            PropStoxx helps you explore smarter real estate
+            Propstoxx helps you explore smarter real estate
             opportunities and make better property decisions.
           </p>
 
@@ -60,7 +68,7 @@ const router = useRouter();
       <div className="footer-bottom">
 
         <p>
-          © {year || ""} PropStoxx.
+          © {year || ""} Propstoxx.
           All rights reserved.
         </p>
 
